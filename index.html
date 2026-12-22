@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cakewalk Inventory</title>
+<meta name="theme-color" content="#6b3e2a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cakewalk">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+  html, body { margin: 0; height: 100%; background: #6b3e2a; overflow: hidden; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  #app { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; background: #fbf6f1; }
+  .screen { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; background: #6b3e2a; color: #fff; text-align: center; padding: 24px; z-index: 5; transition: opacity .35s; }
+  .screen img { width: 96px; height: 96px; border-radius: 22px; box-shadow: 0 6px 24px rgba(0,0,0,.25); }
+  .screen h1 { margin: 0; font-size: 22px; }
+  .screen p { margin: 0; max-width: 340px; line-height: 1.45; opacity: .92; }
+  .spin { width: 34px; height: 34px; border-radius: 50%; border: 4px solid rgba(255,255,255,.35); border-top-color: #fff; animation: s .8s linear infinite; }
+  @keyframes s { to { transform: rotate(360deg); } }
+  button { font: inherit; font-weight: 700; border: 0; border-radius: 12px; padding: 12px 22px; background: #fff; color: #6b3e2a; cursor: pointer; }
+  #offline { position: fixed; left: 0; right: 0; top: 0; z-index: 10; background: #b3261e; color: #fff; font-size: 13px; font-weight: 700; text-align: center; padding: calc(6px + env(safe-area-inset-top)) 10px 6px; }
+  .hidden { display: none !important; }
+  .fade { opacity: 0; pointer-events: none; }
+</style>
+</head>
+<body>
+<div id="offline" class="hidden">No internet — saving will not work until the connection is back · इंटरनेट नहीं है</div>
+<div id="splash" class="screen">
+  <img src="icons/icon-192.png" alt="">
+  <h1>Cakewalk Inventory</h1>
+  <div class="spin"></div>
+</div>
+<div id="msg" class="screen hidden">
+  <img src="icons/icon-192.png" alt="">
+  <h1 id="msg-title"></h1>
+  <p id="msg-text"></p>
+  <button id="retry">Try again / फिर कोशिश करें</button>
+</div>
+<script src="config.js"></script>
+<script>
+(function () {
+  var splash = document.getElementById('splash'), msg = document.getElementById('msg');
+  function show(title, text) {
+    document.getElementById('msg-title').textContent = title;
+    document.getElementById('msg-text').textContent = text;
+    splash.classList.add('hidden'); msg.classList.remove('hidden');
+  }
+  document.getElementById('retry').onclick = function () { location.reload(); };
+  var url = String(window.APP_URL || '');
+  if (!/^https:\/\/script\.google\.com\/.+\/exec(\?.*)?$/.test(url)) {
+    show('Link not set yet', 'Open config.js in the GitHub repository and paste the Apps Script web-app link (it ends with /exec).');
+    return;
+  }
+  if (!navigator.onLine) {
+    show('No internet', 'Cakewalk Inventory needs internet. Check Wi-Fi or mobile data and try again. / इंटरनेट नहीं है।');
+    window.addEventListener('online', function () { location.reload(); });
+    return;
+  }
+  var f = document.createElement('iframe');
+  f.id = 'app';
+  f.title = 'Cakewalk Inventory';
+  f.allow = 'camera; clipboard-read; clipboard-write; fullscreen';
+  f.referrerPolicy = 'no-referrer-when-downgrade';
+  f.onload = function () { splash.classList.add('fade'); setTimeout(function () { splash.classList.add('hidden'); }, 400); };
+  f.src = url;
+  document.body.appendChild(f);
+  // if Google is very slow, still remove the splash after 25 seconds so the page is usable
+  setTimeout(function () { splash.classList.add('fade'); }, 25000);
+  // losing the connection only shows a small strip, so a half-filled form is not lost
+  var bar = document.getElementById('offline');
+  window.addEventListener('offline', function () { bar.classList.remove('hidden'); });
+  window.addEventListener('online', function () { bar.classList.add('hidden'); });
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
+})();
+</script>
+</body>
+</html>

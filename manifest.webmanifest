@@ -1,0 +1,17 @@
+{
+  "name": "Cakewalk Inventory",
+  "short_name": "Cakewalk",
+  "description": "Stock, transfers and kitchen inventory for Cakewalk & Kulfi House",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#6b3e2a",
+  "theme_color": "#6b3e2a",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
