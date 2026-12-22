@@ -1,6 +1,6 @@
 // Keeps the launcher itself (this page, icon, settings) on the phone so the app opens instantly,
 // and shows a friendly message when there is no internet. The inventory app itself always comes live from Google.
-var CACHE = 'cakewalk-launcher-v1';
+var CACHE = 'cakewalk-launcher-v2'; // change the number when the icon or launcher changes
 var FILES = ['./', './index.html', './config.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES); }).then(function () { return self.skipWaiting(); }));
